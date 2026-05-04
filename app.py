@@ -1,11 +1,20 @@
 import streamlit as st
 import nltk
+import os
 from nltk.tokenize import sent_tokenize
 from collections import Counter
 import string
 import PyPDF2
 
-nltk.download('punkt')
+# -----------------------------
+# 🔥 NLTK FIX FOR STREAMLIT CLOUD
+# -----------------------------
+nltk_data_path = "/tmp/nltk_data"
+os.makedirs(nltk_data_path, exist_ok=True)
+nltk.data.path.append(nltk_data_path)
+
+nltk.download('punkt', download_dir=nltk_data_path)
+nltk.download('punkt_tab', download_dir=nltk_data_path)
 
 # -----------------------------
 # PAGE CONFIG
@@ -17,43 +26,35 @@ st.set_page_config(
 )
 
 # -----------------------------
-# MODERN UI CSS
+# UI DESIGN
 # -----------------------------
 st.markdown("""
 <style>
 body {
     background: linear-gradient(135deg, #1f4037, #99f2c8);
 }
-
 .block-container {
     max-width: 850px;
     margin: auto;
 }
-
 h1 {
     text-align: center;
     color: white;
 }
-
 .stTextArea textarea {
     border-radius: 12px;
     padding: 10px;
 }
-
 .stButton>button {
     background: linear-gradient(135deg, #4facfe, #00f2fe);
     color: white;
-    border: none;
     border-radius: 12px;
     padding: 10px 25px;
     font-size: 16px;
-    transition: 0.3s;
 }
-
 .stButton>button:hover {
     transform: scale(1.05);
 }
-
 .summary-box {
     background: white;
     padding: 20px;
@@ -79,7 +80,8 @@ if uploaded_file:
     if uploaded_file.type == "application/pdf":
         pdf_reader = PyPDF2.PdfReader(uploaded_file)
         for page in pdf_reader.pages:
-            text += page.extract_text()
+            if page.extract_text():
+                text += page.extract_text()
     else:
         text = uploaded_file.read().decode("utf-8")
 
@@ -145,7 +147,7 @@ if st.button("✨ Generate Summary"):
 
         st.success("✅ Summary Generated!")
 
-        # 📄 Summary Display
+        # 📄 Summary
         st.markdown(f"""
         <div class="summary-box">
         <h3>📄 Summary</h3>
@@ -153,7 +155,7 @@ if st.button("✨ Generate Summary"):
         </div>
         """, unsafe_allow_html=True)
 
-        # 📥 Download Button
+        # 📥 Download
         st.download_button(
             label="📥 Download Summary",
             data=summary,
@@ -161,5 +163,15 @@ if st.button("✨ Generate Summary"):
             mime="text/plain"
         )
 
-        # 📋 Copy to Clipboard (via text box)
+        # 📋 Copy box
         st.text_area("📋 Copy Summary", summary, height=150)
+
+# -----------------------------
+# FOOTER
+# -----------------------------
+st.markdown("""
+<hr>
+<p style='text-align:center; color:white;'>
+Mini Project • AI Text Summarizer • Streamlit
+</p>
+""", unsafe_allow_html=True)
